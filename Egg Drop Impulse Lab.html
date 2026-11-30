@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Egg Drop Impulse Lab</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #080808;
+            color: #ffffff;
+        }
+
+        .container {
+            width: 100%;
+            padding: 25px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .experiment-card {
+            width: min(100%, 800px);
+            padding: 35px;
+            background: #151515;
+            border: 1px solid #303030;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 27px;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        .description {
+            margin-bottom: 28px;
+            text-align: center;
+            color: #aaaaaa;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .section-title {
+            margin-bottom: 15px;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .height-section {
+            padding: 18px;
+            background: #202020;
+            border: 1px solid #353535;
+            border-radius: 10px;
+        }
+
+        .height-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .height-header label {
+            color: #cccccc;
+            font-size: 14px;
+        }
+
+        .height-value {
+            font-size: 19px;
+            color: #69b5ff;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: #4388e8;
+            cursor: pointer;
+        }
+
+        .range-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            color: #888888;
+            font-size: 12px;
+        }
+
+        .surface-section {
+            margin-top: 25px;
+        }
+
+        .surface-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .surface-option {
+            padding: 18px;
+            background: #202020;
+            border: 2px solid #353535;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .surface-option:hover {
+            background: #292929;
+        }
+
+        .surface-option.active {
+            border-color: #4388e8;
+            background: #1d2b3a;
+        }
+
+        .surface-icon {
+            margin-bottom: 12px;
+            font-size: 35px;
+        }
+
+        .surface-option h3 {
+            margin-bottom: 7px;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .surface-option p {
+            color: #aaaaaa;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .drop-button {
+            width: 100%;
+            margin-top: 22px;
+            padding: 14px;
+            background: #2866a5;
+            border: none;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .drop-button:hover {
+            background: #347fc7;
+        }
+
+        .drop-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .simulation-section {
+            margin-top: 25px;
+            padding: 20px;
+            background: #101820;
+            border: 1px solid #303b45;
+            border-radius: 12px;
+        }
+
+        .simulation-section h2 {
+            margin-bottom: 15px;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .simulation {
+            position: relative;
+            height: 260px;
+            overflow: hidden;
+            background: linear-gradient(#172635, #263b4d);
+            border-radius: 9px;
+        }
+
+        .height-marker {
+            position: absolute;
+            left: 25px;
+            top: 15px;
+            bottom: 55px;
+            width: 2px;
+            background: repeating-linear-gradient(
+                to bottom,
+                #8ba0b3 0px,
+                #8ba0b3 5px,
+                transparent 5px,
+                transparent 11px
+            );
+        }
+
+        .egg {
+            position: absolute;
+            left: 50%;
+            top: 18px;
+            width: 38px;
+            height: 49px;
+            transform: translateX(-50%);
+            background: #fff4d7;
+            border: 2px solid #e2d1a9;
+            border-radius: 50% 50% 45% 45%;
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.25);
+            z-index: 3;
+        }
+
+        .egg::after {
+            content: "";
+            position: absolute;
+            left: 9px;
+            top: 10px;
+            width: 7px;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+        }
+
+        .egg.cracked {
+            background: #e9c99a;
+            border-color: #a77b50;
+            clip-path: polygon(50% 0, 100% 15%, 90% 50%, 100% 100%, 0 100%, 10% 50%, 0 15%);
+        }
+
+        .egg.dropping {
+            animation: eggDrop 0.65s ease-in forwards;
+        }
+
+        @keyframes eggDrop {
+            0% {
+                top: 18px;
+            }
+
+            75% {
+                top: 175px;
+            }
+
+            88% {
+                top: 166px;
+            }
+
+            100% {
+                top: 175px;
+            }
+        }
+
+        .landing-pad {
+            position: absolute;
+            left: 50%;
+            bottom: 27px;
+            width: 170px;
+            height: 20px;
+            transform: translateX(-50%);
+            background: #4789bd;
+            border-radius: 5px;
+            box-shadow: 0 5px 0 #285574;
+            transition: height 0.2s;
+        }
+
+        .landing-pad.hard {
+            height: 10px;
+            background: #8a929a;
+            box-shadow: 0 5px 0 #50575e;
+        }
+
+        .landing-pad.soft {
+            height: 30px;
+            background: #53a77c;
+            box-shadow: 0 5px 0 #286748;
+        }
+
+        .ground {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 25px;
+            background: #303c45;
+        }
+
+        .simulation-label {
+            position: absolute;
+            left: 50%;
+            bottom: 65px;
+            transform: translateX(-50%);
+            color: #c5d3dd;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .results-section {
+            margin-top: 25px;
+            padding: 20px;
+            background: #202020;
+            border: 1px solid #353535;
+            border-radius: 12px;
+        }
+
+        .results-section h2 {
+            margin-bottom: 15px;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .survival-status {
+            margin-bottom: 16px;
+            padding: 14px;
+            background: #292929;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .survival-status.safe {
+            color: #65d69b;
+        }
+
+        .survival-status.broken {
+            color: #ff7777;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .result-box {
+            padding: 15px;
+            background: #292929;
+            border-radius: 8px;
+        }
+
+        .result-box p {
+            margin-bottom: 8px;
+            color: #aaaaaa;
+            font-size: 12px;
+        }
+
+        .result-box strong {
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .force-section {
+            margin-top: 20px;
+            padding: 17px;
+            background: #292929;
+            border-radius: 8px;
+        }
+
+        .force-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+
+        .force-track {
+            height: 12px;
+            overflow: hidden;
+            background: #444444;
+            border-radius: 10px;
+        }
+
+        .force-fill {
+            width: 0%;
+            height: 100%;
+            background: #65d69b;
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+
+        .force-fill.danger {
+            background: #e65d5d;
+        }
+
+        .force-note {
+            margin-top: 10px;
+            color: #aaaaaa;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .formula-section {
+            margin-top: 22px;
+            padding: 18px;
+            background: #202020;
+            border-left: 3px solid #4388e8;
+            border-radius: 5px;
+        }
+
+        .formula-section h2 {
+            margin-bottom: 12px;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .formula {
+            margin-bottom: 9px;
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        .formula-note {
+            color: #aaaaaa;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 550px) {
+            .experiment-card {
+                padding: 22px 15px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            .surface-option {
+                padding: 13px 8px;
+            }
+
+            .surface-option h3 {
+                font-size: 13px;
+            }
+
+            .result-box {
+                padding: 12px;
+            }
+
+            .result-box strong {
+                font-size: 15px;
+            }
+
+            .simulation {
+                height: 240px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="container">
+
+        <div class="experiment-card">
+
+            <h1>Egg Drop Impulse Lab</h1>
+
+            <p class="description">
+                Experiment with different landing surfaces and discover how increasing impact time reduces collision force.
+            </p>
+
+            <section class="height-section">
+
+                <div class="height-header">
+                    <label for="dropHeight">Drop Height</label>
+                    <strong class="height-value" id="heightValue">1.0 m</strong>
+                </div>
+
+                <input
+                    type="range"
+                    id="dropHeight"
+                    min="0.5"
+                    max="5"
+                    step="0.1"
+                    value="1"
+                >
+
+                <div class="range-labels">
+                    <span>0.5 m</span>
+                    <span>5.0 m</span>
+                </div>
+
+            </section>
+
+            <section class="surface-section">
+
+                <h2 class="section-title">Choose Landing Surface</h2>
+
+                <div class="surface-options">
+
+                    <div class="surface-option active" id="softOption">
+
+                        <div class="surface-icon">🛏️</div>
+
+                        <h3>Soft Landing Pad</h3>
+
+                        <p>
+                            Longer impact time and reduced force.
+                        </p>
+
+                    </div>
+
+                    <div class="surface-option" id="hardOption">
+
+                        <div class="surface-icon">🧱</div>
+
+                        <h3>Hard Landing Pad</h3>
+
+                        <p>
+                            Shorter impact time and greater force.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <button class="drop-button" id="dropButton">
+                Drop the Egg
+            </button>
+
+            <section class="simulation-section">
+
+                <h2>Impact Simulation</h2>
+
+                <div class="simulation" id="simulation">
+
+                    <div class="height-marker"></div>
+
+                    <div class="egg" id="egg"></div>
+
+                    <div class="simulation-label" id="simulationLabel">
+                        Ready for drop
+                    </div>
+
+                    <div class="landing-pad soft" id="landingPad"></div>
+
+                    <div class="ground"></div>
+
+                </div>
+
+            </section>
+
+            <section class="results-section">
+
+                <h2>Experiment Results</h2>
+
+                <div class="survival-status safe" id="survivalStatus">
+                    Select a surface and drop the egg
+                </div>
+
+                <div class="result-grid">
+
+                    <div class="result-box">
+                        <p>Impact Velocity</p>
+                        <strong id="velocityResult">-- m/s</strong>
+                    </div>
+
+                    <div class="result-box">
+                        <p>Impact Time</p>
+                        <strong id="timeResult">-- ms</strong>
+                    </div>
+
+                    <div class="result-box">
+                        <p>Average Impact Force</p>
+                        <strong id="averageForceResult">-- N</strong>
+                    </div>
+
+                    <div class="result-box">
+                        <p>Peak Impact Force</p>
+                        <strong id="peakForceResult">-- N</strong>
+                    </div>
+
+                </div>
+
+                <div class="force-section">
+
+                    <div class="force-header">
+                        <span>Egg Impact Resistance</span>
+                        <strong id="forcePercentage">0%</strong>
+                    </div>
+
+                    <div class="force-track">
+                        <div class="force-fill" id="forceFill"></div>
+                    </div>
+
+                    <p class="force-note" id="forceNote">
+                        Run the experiment to compare impact force against the egg's estimated resistance.
+                    </p>
+
+                </div>
+
+            </section>
+
+            <section class="formula-section">
+
+                <h2>Physics Behind the Experiment</h2>
+
+                <div class="formula">
+                    v = √(2gh)
+                </div>
+
+                <div class="formula">
+                    J = Δp = mΔv
+                </div>
+
+                <div class="formula">
+                    F average = Δp / Δt
+                </div>
+
+                <div class="formula">
+                    F peak ≈ 1.5 × F average
+                </div>
+
+                <p class="formula-note">
+                    m = Egg mass (0.06 kg), g = Gravitational acceleration (9.81 m/s²), h = Drop height, Δt = Impact duration.
+                    The peak force is estimated using a simplified collision model.
+                </p>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <script>
+        const dropHeight = document.getElementById("dropHeight");
+        const heightValue = document.getElementById("heightValue");
+
+        const softOption = document.getElementById("softOption");
+        const hardOption = document.getElementById("hardOption");
+
+        const dropButton = document.getElementById("dropButton");
+
+        const egg = document.getElementById("egg");
+        const landingPad = document.getElementById("landingPad");
+
+        const survivalStatus = document.getElementById("survivalStatus");
+
+        const velocityResult = document.getElementById("velocityResult");
+        const timeResult = document.getElementById("timeResult");
+        const averageForceResult = document.getElementById("averageForceResult");
+        const peakForceResult = document.getElementById("peakForceResult");
+
+        const forcePercentage = document.getElementById("forcePercentage");
+        const forceFill = document.getElementById("forceFill");
+        const forceNote = document.getElementById("forceNote");
+
+        const simulationLabel = document.getElementById("simulationLabel");
+
+        const GRAVITY = 9.81;
+        const EGG_MASS = 0.06;
+        const EGG_RESISTANCE = 60;
+        const PEAK_FACTOR = 1.5;
+
+        const SOFT_IMPACT_TIME = 0.05;
+        const HARD_IMPACT_TIME = 0.006;
+
+        let selectedSurface = "soft";
+        let isDropping = false;
+
+        function formatNumber(number, digits = 3) {
+            return Number(number.toPrecision(digits)).toString();
+        }
+
+        function updateHeight() {
+            heightValue.textContent =
+                Number(dropHeight.value).toFixed(1) + " m";
+        }
+
+        function selectSurface(surface) {
+            if (isDropping) return;
+
+            selectedSurface = surface;
+
+            softOption.classList.toggle("active", surface === "soft");
+            hardOption.classList.toggle("active", surface === "hard");
+
+            landingPad.className =
+                "landing-pad " + surface;
+
+            resetResults();
+        }
+
+        function calculateImpact() {
+            const height = Number(dropHeight.value);
+
+            const velocity = Math.sqrt(2 * GRAVITY * height);
+
+            const momentum = EGG_MASS * velocity;
+
+            const impactTime = selectedSurface === "soft"
+                ? SOFT_IMPACT_TIME
+                : HARD_IMPACT_TIME;
+
+            const averageForce = momentum / impactTime;
+
+            const peakForce = averageForce * PEAK_FACTOR;
+
+            const survives = peakForce <= EGG_RESISTANCE;
+
+            return {
+                velocity,
+                momentum,
+                impactTime,
+                averageForce,
+                peakForce,
+                survives
+            };
+        }
+
+        function displayResults(results) {
+            velocityResult.textContent =
+                formatNumber(results.velocity) + " m/s";
+
+            timeResult.textContent =
+                formatNumber(results.impactTime * 1000) + " ms";
+
+            averageForceResult.textContent =
+                formatNumber(results.averageForce) + " N";
+
+            peakForceResult.textContent =
+                formatNumber(results.peakForce) + " N";
+
+            if (results.survives) {
+                survivalStatus.textContent = "✓ Egg Survives!";
+
+                survivalStatus.className = "survival-status safe";
+
+                egg.classList.remove("cracked");
+
+                forceNote.textContent =
+                    "The estimated peak impact force is within the egg's resistance limit.";
+
+            } else {
+                survivalStatus.textContent = "✕ Egg Cracked!";
+
+                survivalStatus.className = "survival-status broken";
+
+                egg.classList.add("cracked");
+
+                forceNote.textContent =
+                    "The estimated peak impact force exceeds the egg's resistance limit.";
+            }
+
+            const percentage =
+                results.peakForce / EGG_RESISTANCE * 100;
+
+            forcePercentage.textContent =
+                formatNumber(percentage, 3) + "%";
+
+            forceFill.style.width =
+                Math.min(percentage, 100) + "%";
+
+            forceFill.classList.toggle(
+                "danger",
+                !results.survives
+            );
+        }
+
+        function resetResults() {
+            egg.classList.remove("cracked", "dropping");
+
+            survivalStatus.textContent =
+                "Select a surface and drop the egg";
+
+            survivalStatus.className = "survival-status safe";
+
+            velocityResult.textContent = "-- m/s";
+            timeResult.textContent = "-- ms";
+            averageForceResult.textContent = "-- N";
+            peakForceResult.textContent = "-- N";
+
+            forcePercentage.textContent = "0%";
+            forceFill.style.width = "0%";
+            forceFill.classList.remove("danger");
+
+            forceNote.textContent =
+                "Run the experiment to compare impact force against the egg's estimated resistance.";
+
+            simulationLabel.textContent = "Ready for drop";
+        }
+
+        function dropEgg() {
+            if (isDropping) return;
+
+            isDropping = true;
+
+            dropButton.disabled = true;
+
+            resetResults();
+
+            simulationLabel.textContent = "Egg falling...";
+
+            egg.classList.remove("dropping");
+
+            void egg.offsetWidth;
+
+            egg.classList.add("dropping");
+
+            const results = calculateImpact();
+
+            setTimeout(function() {
+                displayResults(results);
+
+                simulationLabel.textContent =
+                    results.survives
+                    ? "Successful landing"
+                    : "Impact detected";
+
+                isDropping = false;
+
+                dropButton.disabled = false;
+
+            }, 750);
+        }
+
+        dropHeight.addEventListener("input", function() {
+            updateHeight();
+
+            if (!isDropping) {
+                resetResults();
+            }
+        });
+
+        softOption.addEventListener("click", function() {
+            selectSurface("soft");
+        });
+
+        hardOption.addEventListener("click", function() {
+            selectSurface("hard");
+        });
+
+        dropButton.addEventListener("click", dropEgg);
+
+        updateHeight();
+
+    </script>
+
+</body>
+
+</html>
